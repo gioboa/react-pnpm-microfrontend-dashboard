@@ -1,0 +1,19 @@
+{
+  "name": "ecommerce-dashboard-monorepo",
+  "description": "pnpm monorepo — React 18 + Vite 7 ecommerce dashboard",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "preview": "pnpm -r --parallel preview",
+    "typecheck": "pnpm -r typecheck",
+    "fmt": "oxfmt apps packages",
+    "fmt.check": "oxfmt --check apps packages",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "9.1.7",
+    "oxfmt": "0.60.0"
+  }
+}

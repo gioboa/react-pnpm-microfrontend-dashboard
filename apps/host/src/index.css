@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+/* Workspace packages are symlinked through node_modules, which Tailwind's
+   automatic source detection skips — register them explicitly. */
+@source "../../../packages/shared-ui/src";
+
+/* Dark-only theme; token values from the validated dark palette. */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-page: #0d0d0d;
+  --color-surface: #1a1a19;
+  --color-ink: #ffffff;
+  --color-ink-secondary: #c3c2b7;
+  --color-ink-muted: #898781;
+  --color-hairline: #2c2c2a;
+  --color-baseline: #383835;
+
+  --color-accent: #3987e5;
+  --color-accent-strong: #5598e7;
+
+  --color-good: #0ca30c;
+  --color-good-text: #0ca30c;
+  --color-warning: #fab219;
+  --color-warning-text: #fab219;
+  --color-serious: #ec835a;
+  --color-serious-text: #ec835a;
+  --color-critical: #d03b3b;
+  --color-critical-text: #e66767;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-page font-sans text-ink antialiased;
+}
