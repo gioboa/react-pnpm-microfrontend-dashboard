@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 
 /* Workspace packages are symlinked through node_modules, which Tailwind's
-   automatic source detection skips — register them explicitly. */
+   automatic source detection skips — register them explicitly. The federated
+   remote's markup renders inside this page too, so its classes must be here. */
 @source "../../../packages/shared-ui/src";
+@source "../../../apps/remote/src";
 
 /* Dark-only theme; token values from the validated dark palette. */
 @theme {

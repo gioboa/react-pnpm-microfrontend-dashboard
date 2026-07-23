@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { BarChart } from '../components/BarChart';
-import { DataTable, type Column } from '@shoply/shared-ui';
+import { BarChart, DataTable, emitOrderSelection, type Column } from '@shoply/shared-ui';
+import { RemoteRevenueChart } from '../components/RemoteRevenueChart';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { currency, formatDate } from '../format';
@@ -36,6 +36,10 @@ export function OrdersPage() {
   const [selected, setSelected] = useState<Order | null>(null);
   const [stats, setStats] = useState<OrderStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
+
+  // Leaving the page drops the local selection state, so reset the
+  // cross-app selection too or the remote would keep a stale chart.
+  useEffect(() => () => emitOrderSelection(null), []);
 
   // Chart data is fetched from the API only once an order row is selected.
   useEffect(() => {
@@ -79,38 +83,23 @@ export function OrdersPage() {
         />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <RemoteRevenueChart />
         {selected ? (
-          <>
-            <BarChart
-              title="Revenue by day"
-              hint={`Highlighting ${selected.id} — ${formatDate(selected.date)}`}
-              data={
-                stats?.revenueByDay.map((d) => ({ label: formatDate(d.date), value: d.total })) ??
-                []
-              }
-              loading={statsLoading}
-              formatValue={currency}
-              highlightLabel={stats ? formatDate(stats.highlight.date) : null}
-            />
-            <BarChart
-              title="Orders by status"
-              hint={`Highlighting ${selected.id} — ${capitalize(selected.status)}`}
-              data={
-                stats?.countByStatus.map((d) => ({
-                  label: capitalize(d.status),
-                  value: d.count,
-                })) ?? []
-              }
-              loading={statsLoading}
-              formatValue={String}
-              highlightLabel={stats ? capitalize(stats.highlight.status) : null}
-            />
-          </>
+          <BarChart
+            title="Orders by status"
+            hint={`Highlighting ${selected.id} — ${capitalize(selected.status)}`}
+            data={
+              stats?.countByStatus.map((d) => ({
+                label: capitalize(d.status),
+                value: d.count,
+              })) ?? []
+            }
+            loading={statsLoading}
+            formatValue={String}
+            highlightLabel={stats ? capitalize(stats.highlight.status) : null}
+          />
         ) : (
-          <>
-            <ChartPlaceholder title="Revenue by day" />
-            <ChartPlaceholder title="Orders by status" />
-          </>
+          <ChartPlaceholder title="Orders by status" />
         )}
       </div>
       <DataTable
@@ -119,7 +108,11 @@ export function OrdersPage() {
         rowKey={(o) => o.id}
         loading={loading}
         selectedKey={selected?.id ?? null}
-        onRowClick={(o) => setSelected((current) => (current?.id === o.id ? null : o))}
+        onRowClick={(o) => {
+          const next = selected?.id === o.id ? null : o;
+          setSelected(next);
+          emitOrderSelection(next ? { orderId: next.id, date: next.date } : null);
+        }}
       />
     </>
   );
